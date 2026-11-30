@@ -2,8 +2,20 @@
 
 # Re-encode a video to make it compatible with sites like whatsapp
 # Output file is copied to clipboard and path is echo out for pipe use
+#
+# Usage:
+#   towa /path/to/video
+#   echo /path/to/video | towa
 
 file="$1"
+from_stdin=false
+
+if [ -z "$file" ] && [ ! -t 0 ]; then
+  IFS= read -r file
+  # Drop a trailing CR in case the path came from a Windows tool
+  file="${file%$'\r'}"
+  from_stdin=true
+fi
 
 if [ -z "$file" ]; then
   exit
@@ -16,7 +28,14 @@ rm -fr "$tmp_file" &> /dev/null
 
 tmp_file="$tmp_file.mp4"
 
-ffmpeg -i "$file" -c:v 'libx264' -crf 23 -c:a 'aac' -b:a 128k "$tmp_file"
+ffmpeg_args=(-i "$file" -c:v 'libx264' -crf 23 -c:a 'aac' -b:a 128k "$tmp_file")
+
+if [ "$from_stdin" = true ]; then
+  # stdin is a pipe, so stop ffmpeg from reading it as interactive input
+  ffmpeg -nostdin "${ffmpeg_args[@]}"
+else
+  ffmpeg "${ffmpeg_args[@]}"
+fi
 
 copy-file "$tmp_file"
 printf '%s\n' "$tmp_file"
