@@ -5,10 +5,12 @@
 
 [CmdletBinding()]
 param(
+  [Parameter(ValueFromRemainingArguments = $true, Position = 0)]
+  [string[]]
   $File = $null
 )
 
-if (!$File) {
+if (!$File -or ($File.Count -eq 0)) {
   exit
 }
 
@@ -24,7 +26,17 @@ try {
 Remove-Item -Recurse -Force $tmp_file -ErrorAction SilentlyContinue
 $tmp_file = $tmp_file + '.mp4'
 
-ffmpeg -i "$File" '-c:v' 'libx264' -crf 23 '-c:a' 'aac' '-b:a' 128k $tmp_file
+$filePath = "$File"
+$ffmpeg_args = @(
+  '-i', "$filePath",
+  '-c:v', 'libx264',
+  '-crf', '23',
+  '-c:a', 'aac',
+  '-b:a', '128k',
+  $tmp_file
+)
+
+ffmpeg @ffmpeg_args
 
 copy-file $tmp_file
 Write-Output $tmp_file
