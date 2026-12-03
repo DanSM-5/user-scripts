@@ -334,12 +334,15 @@ paginatedClickProcess({
   // @ts-ignore
   getElements: () => Array.from(
     /* Pixiv - Add likes (non liked) */
-    document.querySelectorAll('.fWFQGs')
+    [
+      ...document.querySelectorAll('.ciQxrG'),
+      ...document.querySelectorAll('.dMBwfO'),
+      ...document.querySelectorAll('.text-\\[\\#1f1f1f\\]'),
+    ]
   )
   // @ts-ignore
   .map((/** @type {HTMLElement} */ el) => el.parentElement),
-  // not condition is important. There may be two buttons. Elipsis (...) and current page.
-  getNextPage: () => (/** @type {HTMLElement} */ (document.querySelectorAll('.sc-facdf6d-0.cujffJ button:not(.dcmkry) + .sc-facdf6d-2.hGMPlP:not(.dcmkry)')?.[0]))
+  getNextPage: () => (/** @type {HTMLElement} */ (document.querySelectorAll('.charcoal-pagination span:not(.cyQSOl) + a:not([data-hidden])')?.[0])),
 }).then(() => console.log('End'));
 
 
