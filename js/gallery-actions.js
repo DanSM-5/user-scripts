@@ -252,7 +252,6 @@ const paginatedClickProcess = ({
     return new Promise((/** @type {(value?: never) => void} */resolve, reject) => {
       setTimeout(() => {
         if (signal.aborted) {
-          // @ts-expect-error Using cause argument in error constructor
           pending.reject(new Error('Process aborted', { cause: signal.reason }));
           reject();
           return;
@@ -286,7 +285,6 @@ const paginatedClickProcess = ({
         console.error(`Item ${i} caused an error:`, element, error);
         // If not skipping errors, throw to stop here.
         if (skipErrors === false) {
-          // @ts-expect-error Using cause argument in error constructor
           throw new Error(`Error clicking item ${i}`, { cause: error })
         }
       }
@@ -428,3 +426,11 @@ Array.from(
 
 //: }}} :---------------------------------------------------------------------------
 
+// : Twitter {{{ :------------------------------------------------------------------
+
+/* X/Twitter - copy links from posts in media */
+/** @type {HTMLAnchorElement[]} */ (Array.from(
+    document.querySelectorAll('section li a[role="link"]')
+)).reduce((/** @type {string} */ acc, /** @type {HTMLAnchorElement} */ a) => `${acc}\n${a.href}`, '')
+
+//: }}} :---------------------------------------------------------------------------
