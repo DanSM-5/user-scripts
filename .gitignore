@@ -36,3 +36,6 @@ bin/uncomment_darwin
 
 # yazi
 yazi/state
+
+# Claude
+.claude/
