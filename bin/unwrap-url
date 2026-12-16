@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+
+[[ -v debug ]] && set -x
+
+# Resolve the real destination of tracking/redirect urls from
+# search engines (google, bing, brave, ...) without a browser.
+#
+# Usage:
+#   unwrap-url 'https://www.bing.com/ck/a?...' ['https://...' ...]
+#   clip-paste | unwrap-url
+#
+# Urls can be given as arguments or from stdin (one or more per line).
+# Prints one resolved url per input url.
+#
+# Brave: `https://search.brave.com/go/v1#<token>` keeps the token in the
+# fragment, which is never sent to the server, so the token is requested
+# as a path instead and the destination is read from the returned page.
+# Others: the url of the http redirect (3xx Location) is printed.
+#
+# Dependencies: curl, sed
+
+user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0'
+
+unwrap_brave() {
+  local token="$1"
+  curl -fsSL -A "$user_agent" "https://search.brave.com/go/v1/$token" |
+    sed -n 's|.*class="destination[^"]*" href="\([^"]*\)".*|\1|p' |
+    sed "s/&quot;/\"/g; s/&#39;/'/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\\&/g" |
+    head -n 1
+}
+
+unwrap_redirect() {
+  curl -s -o /dev/null -A "$user_agent" -w '%{redirect_url}' "$1"
+}
+
+unwrap() {
+  local url="$1"
+  local result=''
+
+  if [[ "$url" =~ /go/v1[#/]([A-Za-z0-9_-]{40,}) ]]; then
+    result="$(unwrap_brave "${BASH_REMATCH[1]}")"
+  else
+    result="$(unwrap_redirect "$url")"
+  fi
+
+  if [ -z "$result" ]; then
+    printf 'unwrap-url: could not resolve: %s\n' "$url" >&2
+    return 1
+  fi
+
+  printf '%s\n' "$result"
+}
+
+status=0
+
+process() {
+  local url
+  for url in "$@"; do
+    [ -z "$url" ] && continue
+    unwrap "$url" || status=1
+  done
+}
+
+if [ "$#" -gt 0 ]; then
+  process "$@"
+elif [ ! -t 0 ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    # Remove windows line endings (e.g. clipboard from windows)
+    line="${line//$'\r'/}"
+    # Allow several urls in the same line
+    read -r -a urls <<< "$line"
+    process "${urls[@]}"
+  done
+else
+  printf 'Usage: unwrap-url <url>...\n       <command> | unwrap-url\n' >&2
+  exit 1
+fi
+
+exit "$status"
