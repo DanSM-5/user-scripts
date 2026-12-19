@@ -115,14 +115,14 @@
 [difftool "nvimdiff"]
   # cmd = nvim --clean -d $LOCAL $REMOTE
   # cmd = nvim -u ~/vim-config/init.vim.old -d $LOCAL $REMOTE
-  cmd = nvim -d "$LOCAL" "$REMOTE"
+  cmd = NVIM_DEFER_MS=0 nvim -d \"$LOCAL\" \"$REMOTE\"
   # cmd = nvim -d $BASE $LOCAL $REMOTE $MERGED -c '$wincmd w' -c 'wincmd J'
 
 [mergetool "vimdiff"]
   cmd = ~/scoop/shims/vim.exe -d "$LOCAL" "$MERGED" "$REMOTE"
 
 [mergetool "nvimdiff"]
-  cmd = nvim -d "$LOCAL" "$MERGED" "$REMOTE"
+  cmd = NVIM_DEFER_MS=0 nvim -d \"$LOCAL\" \"$MERGED\" \"$REMOTE\"
 
 [gpg]
 	format = ssh
